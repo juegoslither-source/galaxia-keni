@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galaxia Keni 💖</title>
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+    font-family:sans-serif;
+}
+
+canvas{display:block;}
+
+#startScreen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:radial-gradient(circle,#0a0a2a,#000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:#ffd6ff;
+    font-size:28px;
+    text-align:center;
+    z-index:10;
+}
+
+#message{
+    position:absolute;
+    top:15%;
+    width:100%;
+    text-align:center;
+    font-size:28px;
+    color:#ffc6ff;
+    text-shadow:0 0 20px #ff66cc;
+    display:none;
+    z-index:5;
+}
+
+#buttons{
+    position:absolute;
+    top:30%;
+    width:100%;
+    text-align:center;
+    display:none;
+    z-index:6;
+}
+
+button{
+    padding:15px 25px;
+    margin:10px;
+    font-size:18px;
+    border:none;
+    border-radius:25px;
+    background:#ff66cc;
+    color:white;
+    box-shadow:0 0 20px #ff66cc;
+}
+
+#finalMessage{
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    font-size:40px;
+    color:#fff0ff;
+    display:none;
+    text-shadow:0 0 30px #ff1493;
+    z-index:7;
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+    Toca la luna para empezar 🌙
+</div>
+
+<div id="message">
+¿Te gustaría que fuera tu San Valentín My keni? 💖
+</div>
+
+<div id="buttons">
+    <button onclick="acceptLove()">Sí 💕</button>
+    <button onclick="acceptLove()">Obvio que sí 😘</button>
+</div>
+
+<div id="finalMessage">
+Siempre seré tuyo 💘🌙
+</div>
+
+<div id="player" style="display:none;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+let player;
+let started=false;
+let celebration=false;
+
+function onYouTubeIframeAPIReady(){
+    player=new YT.Player('player',{
+        height:'0',
+        width:'0',
+        videoId:'2Vv-BfVoq4g',
+        playerVars:{autoplay:0,loop:1,playlist:'2Vv-BfVoq4g'}
+    });
+}
+
+/* ESCENA */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,5000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+camera.position.z=800;
+
+/* ESTRELLAS */
+const starGeo=new THREE.BufferGeometry();
+const starCount=3000;
+const pos=[];
+for(let i=0;i<starCount;i++){
+    pos.push((Math.random()-0.5)*5000);
+    pos.push((Math.random()-0.5)*5000);
+    pos.push((Math.random()-0.5)*5000);
+}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+const starMat=new THREE.PointsMaterial({color:0xffffff});
+const starField=new THREE.Points(starGeo,starMat);
+scene.add(starField);
+
+/* LUNA */
+const moonGeo=new THREE.SphereGeometry(150,64,64);
+const moonMat=new THREE.MeshStandardMaterial({color:0xeeeeee});
+const moon=new THREE.Mesh(moonGeo,moonMat);
+scene.add(moon);
+
+/* CORAZÓN */
+const heartGeo=new THREE.SphereGeometry(60,32,32);
+const heartMat=new THREE.MeshStandardMaterial({color:0xff66cc});
+const heart=new THREE.Mesh(heartGeo,heartMat);
+heart.position.x=300;
+scene.add(heart);
+
+/* LUZ */
+scene.add(new THREE.AmbientLight(0xffc6ff,0.8));
+scene.add(new THREE.PointLight(0xffffff,1.5));
+
+/* ANIMACIÓN */
+function animate(){
+requestAnimationFrame(animate);
+
+moon.rotation.y+=0.002;
+heart.position.x=Math.cos(Date.now()*0.002)*300;
+heart.position.z=Math.sin(Date.now()*0.002)*300;
+
+if(celebration){
+    camera.position.z-=1;
+    heart.scale.x=1+Math.sin(Date.now()*0.01)*0.2;
+    heart.scale.y=1+Math.sin(Date.now()*0.01)*0.2;
+}
+
+renderer.render(scene,camera);
+}
+animate();
+
+/* INTERACCIÓN */
+document.getElementById("startScreen").addEventListener("click",()=>{
+if(!started){
+started=true;
+document.getElementById("startScreen").style.display="none";
+document.getElementById("message").style.display="block";
+document.getElementById("buttons").style.display="block";
+if(player) player.playVideo();
+}
+});
+
+<style>
+#animatronic{
+position:absolute;
+bottom:0;
+width:100%;
+height:50%;
+display:none;
+justify-content:center;
+align-items:flex-end;
+z-index:8;
+}
+
+.bear{
+width:180px;
+height:220px;
+background:#8b5a2b;
+border-radius:90px 90px 60px 60px;
+position:relative;
+animation:bounce 2s infinite ease-in-out;
+}
+
+.ear{
+width:60px;
+height:60px;
+background:#8b5a2b;
+border-radius:50%;
+position:absolute;
+top:-30px;
+}
+
+.ear.left{left:10px;}
+.ear.right{right:10px;}
+
+.eye{
+width:20px;
+height:20px;
+background:black;
+border-radius:50%;
+position:absolute;
+top:70px;
+animation:blink 3s infinite;
+}
+
+.eye.left{left:50px;}
+.eye.right{right:50px;}
+
+.heart{
+width:40px;
+height:40px;
+background:red;
+position:absolute;
+bottom:50px;
+left:50%;
+transform:translateX(-50%) rotate(-45deg);
+}
+
+.heart:before,
+.heart:after{
+content:"";
+width:40px;
+height:40px;
+background:red;
+border-radius:50%;
+position:absolute;
+}
+
+.heart:before{top:-20px;left:0;}
+.heart:after{left:20px;top:0;}
+
+@keyframes bounce{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-20px);}
+}
+
+@keyframes blink{
+0%,90%,100%{height:20px;}
+95%{height:2px;}
+}
+
+.confetti{
+position:absolute;
+width:8px;
+height:15px;
+background:pink;
+top:-20px;
+animation:fall 3s linear infinite;
+}
+
+@keyframes fall{
+to{transform:translateY(100vh) rotate(360deg);}
+}
+</style>
+
+<div id="animatronic">
+<div class="bear">
+<div class="ear left"></div>
+<div class="ear right"></div>
+<div class="eye left"></div>
+<div class="eye right"></div>
+<div class="heart"></div>
+</div>
+</div>
+
+<script>
+function acceptLove(){
+celebration=true;
+document.getElementById("buttons").style.display="none";
+document.getElementById("finalMessage").innerHTML="💖 Siempre seré tuyo, My keni 💖";
+document.getElementById("finalMessage").style.display="block";
+document.getElementById("animatronic").style.display="flex";
+
+/* Confeti */
+for(let i=0;i<80;i++){
+let conf=document.createElement("div");
+conf.classList.add("confetti");
+conf.style.left=Math.random()*100+"vw";
+conf.style.background=`hsl(${Math.random()*360},70%,70%)`;
+conf.style.animationDuration=2+Math.random()*3+"s";
+document.body.appendChild(conf);
+}
+}
+</script>
+<!-- Reproductor oculto -->
+<div id="player" style="display:none;"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+let player;
+let musicStarted = false;
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+        height: '0',
+        width: '0',
+        videoId: '2Vv-BfVoq4g', // Perfect - Ed Sheeran
+        playerVars: {
+            autoplay: 0,
+            loop: 1,
+            playlist: '2Vv-BfVoq4g'
+        }
+    });
+}
+
+function startMusic(){
+    if(!musicStarted && player){
+        player.playVideo();
+        musicStarted = true;
+    }
+}
+
+document.body.addEventListener("click", startMusic);
+document.body.addEventListener("touchstart", startMusic);
+</script>
+</body>
+</html>
